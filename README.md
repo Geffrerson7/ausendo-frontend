@@ -5,12 +5,13 @@ El empleado solicita, el jefe de área aprueba o rechaza y RR. HH. administra em
 
 Proyecto final del Programa de formación en IA para desarrolladores de MyApps.
 
-> Repositorio del backend: `<URL del repo del backend>`
+> Repositorio del backend: `https://github.com/Geffrerson7/ausendo-backend`
 > Aplicación desplegada: `<URL de Vercel>`
 
 ## Stack
 
 - **React** + **TypeScript** con **Vite**
+- **React Router** para las rutas y la protección por rol
 - **Tailwind CSS** (diseño responsive, mobile-first)
 - **Vitest** + **Testing Library** para los tests
 - **GitHub Actions** para correr los tests en cada pull request
@@ -19,17 +20,17 @@ Proyecto final del Programa de formación en IA para desarrolladores de MyApps.
 ## Requisitos
 
 - Node.js 20 o superior
-- npm
+- pnpm (se activa con `corepack enable`, incluido en Node.js)
 - La API de Ausendo corriendo (local o desplegada)
 
 ## Instalación
 
 ```bash
-git clone <URL de este repositorio>
+git clone https://github.com/Geffrerson7/ausendo-frontend
 cd ausendo-web
-npm install
+pnpm install
 cp .env.example .env      # completa VITE_API_URL
-npm run dev
+pnpm dev
 ```
 
 La aplicación queda disponible en `http://localhost:5173`.
@@ -46,11 +47,45 @@ Las variables que empiezan con `VITE_` quedan visibles en el navegador: nunca po
 
 | Comando | Para qué sirve |
 |---|---|
-| `npm run dev` | Levantar en modo desarrollo |
-| `npm run test` | Correr los tests |
-| `npm run lint` | Revisar el estilo del código |
-| `npm run build` | Compilar para producción (incluye la revisión de tipos) |
-| `npm run preview` | Probar el build localmente |
+| `pnpm dev` | Levantar en modo desarrollo |
+| `pnpm test` | Correr los tests |
+| `pnpm lint` | Revisar el estilo del código |
+| `pnpm build` | Compilar para producción (incluye la revisión de tipos) |
+| `pnpm preview` | Probar el build localmente |
+
+## Arquitectura
+
+**SPA en React organizada por funcionalidades (*feature-based*)**: cada dominio agrupa sus componentes, hooks y servicios, igual que los módulos del backend.
+
+```
+routes/  →  pages/  →  features/<dominio>/  →  services/api.ts  →  Ausendo API
+(URL y      (arman     (componentes, hooks      (cliente único:
+ rol)        la vista)  y servicios)             token y errores)
+```
+
+```
+src/
+├── components/
+│   ├── common/        # UI reutilizable: Button, Modal, StatusBadge, DataTable
+│   └── layout/        # AppLayout, Sidebar (escritorio), BottomNav (celular)
+├── features/          # auth, dashboard, requests, approvals, calendar, admin, notifications
+├── pages/             # una por ruta
+├── routes/            # AppRoutes y ProtectedRoute (sesión + rol)
+├── context/           # AuthContext
+├── hooks/             # hooks compartidos
+├── services/          # api.ts: cliente HTTP único
+├── types/             # tipos compartidos y de la API
+├── utils/             # fechas, constantes, validaciones
+├── config/            # variables de entorno
+└── styles/            # globals.css con Tailwind
+```
+
+Reglas principales:
+- Una feature no importa de otra; lo compartido va a `components/common/`, `hooks/`, `types/` o `utils/`.
+- Solo `services/api.ts` llama a la API.
+- Las páginas solo componen; no tienen lógica de negocio.
+
+La estructura se basa en [Recommended Folder Structure for React 2025](https://dev.to/pramod_boda/recommended-folder-structure-for-react-2025-48mc), adaptada a TypeScript y Tailwind. El sustento completo (por qué esta arquitectura, diferencias con la referencia, alternativas descartadas y evolución) está en [`docs/ARQUITECTURA-FRONTEND.md`](./docs/ARQUITECTURA-FRONTEND.md).
 
 ## Pantallas por rol
 
@@ -93,7 +128,7 @@ odd/tasks/
 └── log/     # qué se hizo y cómo se verificó en cada task
 ```
 
-Las reglas que siguen los agentes de IA están en [`AGENTS.md`](./AGENTS.md).
+Las reglas que siguen los agentes de IA están en [`AGENTS.md`](./AGENTS.md), y las decisiones de arquitectura en [`docs/`](./docs/).
 
 ### TDD
 
